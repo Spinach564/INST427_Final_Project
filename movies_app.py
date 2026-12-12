@@ -124,6 +124,8 @@ if selected_tab == "Revenue by genre":
             elif diff_graph_type == "Scatter Chart":
                 
                         st.scatter_chart(all_genre, x="genre" , y="total_revenue")
+
+                        
 elif selected_tab == "Movies rented by Date":
 
     #    Write the query and also copy and paste diff_graph_type to the last elif diff_graph_typ == "Scatter Chart"  
