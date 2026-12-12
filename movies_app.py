@@ -57,7 +57,7 @@ with rev_by_genre as (
 
 	left join payment p on p.rental_id = r.rental_id
 
-    where c.name = :category
+    
 
 	group by genre
 )
@@ -69,20 +69,17 @@ order by  total_revenue desc
 """)
 
 @st.cache_data
-def running_dashboard(selected_category):
+def running_dashboard():
     df = pd.read_sql(
         SQL,
-        engine,
-        params={
-                "category": selected_category
-                
-                }
+        engine
     )
 
     return df 
 
+all_genre = running_dashboard()
 
-df = running_dashboard(selected_category)
+df = all_genre[all_genre["genre"]== selected_category]
 
 if df.empty:
 
@@ -94,4 +91,20 @@ else:
     st.dataframe(df, width="stretch")
 
 
-    st.bar_chart(df, x="genre", y="total_revenue")
+diff_graph_type  = st.selectbox(
+         "choose the graph type which is better for you" , ["Bar Chart" , "Line Chart" , "Area Chart" , "Scatter Chart"]
+    )
+
+if diff_graph_type == "Bar Chart":
+         st.bar_chart(all_genre , x="genre" , y="total_revenue")
+
+elif diff_graph_type == "Line Chart":
+
+         st.line_chart(all_genre , x="genre" , y="total_revenue")
+elif diff_graph_type == "Area Chart":
+
+         st.area_chart(all_genre, x="genre" , y="total_revenue")
+
+elif diff_graph_type == "Scatter Chart":
+    
+             st.scatter_chart(all_genre, x="genre" , y="total_revenue")
