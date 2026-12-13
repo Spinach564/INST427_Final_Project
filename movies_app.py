@@ -127,94 +127,94 @@ if selected_tab == "Revenue by genre":
 
                         
 elif selected_tab == "Movies rented by Date":
-st.title("Top Rented Movies by Date")
-
-    SQL_DATE = text("""
-        WITH RECURSIVE date_spine AS (
-    -- 1. Anchor member: find the earliest rental date
-    SELECT MIN(DATE(rental_date)) AS rental_day
-    FROM rental
-
-    UNION ALL
-
-    -- 2. Recursive member: add 1 day until reaching the latest rental date
-    SELECT (rental_day + INTERVAL '1 day')::date
-    FROM date_spine
-    WHERE rental_day < (SELECT MAX(DATE(rental_date)) FROM rental)
-),
-daily_movie_rentals AS (
-    SELECT 
-        ds.rental_day,
-        f.film_id,
-        COALESCE(INITCAP(TRIM(f.title)), 'No Rentals') AS movie_title,
-        f.rating,
-        COUNT(DISTINCT r.rental_id) AS total_rentals,
-        COALESCE(SUM(p.amount), 0) AS daily_revenue
-    FROM date_spine ds
-    LEFT JOIN rental r ON DATE(r.rental_date) = ds.rental_day
-    LEFT JOIN inventory i ON r.inventory_id = i.inventory_id
-    LEFT JOIN film f ON i.film_id = f.film_id
-    LEFT JOIN payment p ON r.rental_id = p.rental_id
-    GROUP BY ds.rental_day, f.film_id, f.title, f.rating
-),
-ranked_daily_movies AS (
+    st.title("Top Rented Movies by Date")
+    
+        SQL_DATE = text("""
+            WITH RECURSIVE date_spine AS (
+        -- 1. Anchor member: find the earliest rental date
+        SELECT MIN(DATE(rental_date)) AS rental_day
+        FROM rental
+    
+        UNION ALL
+    
+        -- 2. Recursive member: add 1 day until reaching the latest rental date
+        SELECT (rental_day + INTERVAL '1 day')::date
+        FROM date_spine
+        WHERE rental_day < (SELECT MAX(DATE(rental_date)) FROM rental)
+    ),
+    daily_movie_rentals AS (
+        SELECT 
+            ds.rental_day,
+            f.film_id,
+            COALESCE(INITCAP(TRIM(f.title)), 'No Rentals') AS movie_title,
+            f.rating,
+            COUNT(DISTINCT r.rental_id) AS total_rentals,
+            COALESCE(SUM(p.amount), 0) AS daily_revenue
+        FROM date_spine ds
+        LEFT JOIN rental r ON DATE(r.rental_date) = ds.rental_day
+        LEFT JOIN inventory i ON r.inventory_id = i.inventory_id
+        LEFT JOIN film f ON i.film_id = f.film_id
+        LEFT JOIN payment p ON r.rental_id = p.rental_id
+        GROUP BY ds.rental_day, f.film_id, f.title, f.rating
+    ),
+    ranked_daily_movies AS (
+        SELECT 
+            rental_day,
+            movie_title,
+            rating,
+            total_rentals,
+            daily_revenue,
+            DENSE_RANK() OVER (
+                PARTITION BY rental_day 
+                ORDER BY total_rentals DESC, daily_revenue DESC
+            ) AS daily_rank
+        FROM daily_movie_rentals
+    )
     SELECT 
         rental_day,
+        daily_rank,
         movie_title,
         rating,
         total_rentals,
-        daily_revenue,
-        DENSE_RANK() OVER (
-            PARTITION BY rental_day 
-            ORDER BY total_rentals DESC, daily_revenue DESC
-        ) AS daily_rank
-    FROM daily_movie_rentals
-)
-SELECT 
-    rental_day,
-    daily_rank,
-    movie_title,
-    rating,
-    total_rentals,
-    daily_revenue
-FROM ranked_daily_movies
-ORDER BY rental_day DESC, daily_rank ASC, movie_title ASC;
-    """)
-
-    @st.cache_data
-    def running_date_dashboard():
-        df = pd.read_sql(SQL_DATE, engine)
-        return df
-
-    all_dates_df = running_date_dashboard()
-
-    available_dates = sorted(all_dates_df["rental_day"].unique(), reverse=True)
-    selected_date = st.selectbox("Select a rental date", available_dates)
-
-    df = all_dates_df[all_dates_df["rental_day"] == selected_date]
-
-    if df.empty:
-        st.info("No data found for this specific date")
-    else:
-        st.metric("Top Rented Movie", df["movie_title"].iloc[0])
-        st.metric("Total Rentals (Top Movie)", int(df["total_rentals"].iloc[0]))
-        st.metric("Daily Revenue (Top Movie)", f"${df['daily_revenue'].iloc[0]:.2f}")
-        st.dataframe(df, width="stretch")
-
-        top_10_df = df.head(10)
-        diff_graph_type = st.selectbox(
-            "choose the graph type which is better for you",
-            ["Bar Chart", "Line Chart", "Area Chart", "Scatter Chart"],
-            key="date_graph_type"
-        )
-        if diff_graph_type == "Bar Chart":
-            st.bar_chart(top_10_df, x="movie_title", y="total_rentals")
-        elif diff_graph_type == "Line Chart":
-            st.line_chart(top_10_df, x="movie_title", y="total_rentals")
-        elif diff_graph_type == "Area Chart":
-            st.area_chart(top_10_df, x="movie_title", y="total_rentals")
-        elif diff_graph_type == "Scatter Chart":
-            st.scatter_chart(top_10_df, x="movie_title", y="total_rentals")
+        daily_revenue
+    FROM ranked_daily_movies
+    ORDER BY rental_day DESC, daily_rank ASC, movie_title ASC;
+        """)
+    
+        @st.cache_data
+        def running_date_dashboard():
+            df = pd.read_sql(SQL_DATE, engine)
+            return df
+    
+        all_dates_df = running_date_dashboard()
+    
+        available_dates = sorted(all_dates_df["rental_day"].unique(), reverse=True)
+        selected_date = st.selectbox("Select a rental date", available_dates)
+    
+        df = all_dates_df[all_dates_df["rental_day"] == selected_date]
+    
+        if df.empty:
+            st.info("No data found for this specific date")
+        else:
+            st.metric("Top Rented Movie", df["movie_title"].iloc[0])
+            st.metric("Total Rentals (Top Movie)", int(df["total_rentals"].iloc[0]))
+            st.metric("Daily Revenue (Top Movie)", f"${df['daily_revenue'].iloc[0]:.2f}")
+            st.dataframe(df, width="stretch")
+    
+            top_10_df = df.head(10)
+            diff_graph_type = st.selectbox(
+                "choose the graph type which is better for you",
+                ["Bar Chart", "Line Chart", "Area Chart", "Scatter Chart"],
+                key="date_graph_type"
+            )
+            if diff_graph_type == "Bar Chart":
+                st.bar_chart(top_10_df, x="movie_title", y="total_rentals")
+            elif diff_graph_type == "Line Chart":
+                st.line_chart(top_10_df, x="movie_title", y="total_rentals")
+            elif diff_graph_type == "Area Chart":
+                st.area_chart(top_10_df, x="movie_title", y="total_rentals")
+            elif diff_graph_type == "Scatter Chart":
+                st.scatter_chart(top_10_df, x="movie_title", y="total_rentals")
 
 elif selected_tab == "Movie sales by film Rating":
 
