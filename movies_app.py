@@ -33,7 +33,7 @@ st.sidebar.title("Film Analytical Info")
 
 selected_tab = st.sidebar.selectbox(
        "Choose the specific analysis you would like to do ",
-       ["Revenue by genre" , "Movies rented by Date" , "Movie sales by film Rating" , "Total Revenue By store location "]
+       ["Revenue by genre" , "Movies rented by Date" , "Movie sales by film Rating" , "Total Revenue By store location"]
 )
 
 if selected_tab == "Revenue by genre":
@@ -279,8 +279,72 @@ elif selected_tab == "Movie sales by film Rating":
 
 elif selected_tab == "Total Revenue By store location":
 
-    #    Write the query and also copy and paste diff_graph_type to the last elif diff_graph_typ == "Scatter Chart"  
+    st.title("Total Revenue By Store Location")
 
+    # using original query
+    SQL_STORE = text("""
+    WITH revenue_by_store AS (
+        SELECT
+            s.store_id,
+            ci.city AS store_city,
+            COUNT(DISTINCT r.rental_id) AS total_rentals,
+            COALESCE(SUM(p.amount), 0) AS total_revenue
+        FROM store s
+        JOIN address a
+            ON s.address_id = a.address_id
+        JOIN city ci
+            ON a.city_id = ci.city_id
+        JOIN inventory i
+            ON s.store_id = i.store_id
+        JOIN rental r
+            ON i.inventory_id = r.inventory_id
+        LEFT JOIN payment p
+            ON r.rental_id = p.rental_id
+        GROUP BY s.store_id, ci.city
+    )
+
+    select * from revenue_by_store
+    order by total_revenue DESC;
+    """)
+
+    # using genre tab
+    @st.cache_data
+    def running_store_dashboard():
+        df = pd.read_sql(SQL_STORE, engine)
+        return df
+
+    all_store = running_store_dashboard()
+
+    selected_store = st.selectbox(
+        "Store Location",
+        all_store["store_city"].unique()
+    )
+
+    df = all_store[all_store["store_city"] == selected_store]
+
+    if df.empty:
+        st.info("No data found for this specific store")
+    else:
+        st.metric("All rentals", df["total_rentals"].iloc[0])
+        st.metric("Total revenue", df["total_revenue"].iloc[0])
+        st.dataframe(df, width="stretch")
+
+    diff_graph_type = st.selectbox(
+        "choose the graph type which is better for you",
+        ["Bar Chart", "Line Chart", "Area Chart", "Scatter Chart"]
+    )
+
+    if diff_graph_type == "Bar Chart":
+        st.bar_chart(all_store, x="store_city", y="total_revenue")
+
+    elif diff_graph_type == "Line Chart":
+        st.line_chart(all_store, x="store_city", y="total_revenue")
+
+    elif diff_graph_type == "Area Chart":
+        st.area_chart(all_store, x="store_city", y="total_revenue")
+
+    elif diff_graph_type == "Scatter Chart":
+        st.scatter_chart(all_store, x="store_city", y="total_revenue")
     pass
 
 
