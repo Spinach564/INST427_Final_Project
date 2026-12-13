@@ -234,7 +234,7 @@ elif selected_tab == "Movies rented by Date":
             
 elif selected_tab == "Movie sales by film Rating":
   
-  st.title("Movie sales by film Rating")
+    st.title("Movie sales by film Rating")
     
     SQL_Rating= text("""
     WITH rating_sales AS(
