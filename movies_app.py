@@ -213,10 +213,6 @@ elif selected_tab == "Movies rented by Date":
 
         top_10_df = df.head(10)
 
-        daily_film_trend = all_dates_df.groupby("rental_day")[ "total_rentals"].sum().reset_index()
-
-        daily_film_trend = daily_film_trend.sort_values("rental_day")
-
 
         diff_graph_type = st.selectbox(
             "choose the graph type which is better for you",
@@ -224,13 +220,13 @@ elif selected_tab == "Movies rented by Date":
             key="date_graph_type"
         )
         if diff_graph_type == "Bar Chart":
-            st.bar_chart(daily_film_trend, x="rental_day", y="total_rentals")
+            st.bar_chart(top_10_df, x="movie_title", y="total_rentals")
         elif diff_graph_type == "Line Chart":
-            st.line_chart(daily_film_trend, x="rental_day", y="total_rentals")
+            st.line_chart(top_10_df, x="movie_title", y="total_rentals")
         elif diff_graph_type == "Area Chart":
-            st.area_chart(daily_film_trend, x="rental_day", y="total_rentals")
+            st.area_chart(top_10_df, x="movie_title", y="total_rentals")
         elif diff_graph_type == "Scatter Chart":
-            st.scatter_chart(daily_film_trend, x="rental_day", y="total_rentals")
+            st.scatter_chart(top_10_df, x="movie_title", y="total_rentals")
             
 elif selected_tab == "Movie sales by film Rating":
   
