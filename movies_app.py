@@ -233,10 +233,49 @@ elif selected_tab == "Movies rented by Date":
             st.scatter_chart(daily_film_trend, x="rental_day", y="total_rentals")
             
 elif selected_tab == "Movie sales by film Rating":
-
-    #    Write the query and also copy and paste diff_graph_type to the last elif diff_graph_typ == "Scatter Chart"  
-
-    pass
+  
+  st.title("Movie sales by film Rating")
+    
+    SQL_Rating= text("""
+    WITH rating_sales AS(
+        SELECT COUNT(r.rental_id) AS total_rentals, COALESCE(SUM(p.amount), 0) AS sales,
+            r.inventory_id
+        FROM rental r
+        LEFT JOIN payment p ON r.rental_id = p.rental_id
+        GROUP BY inventory_id
+    )
+    SELECT f.title, f.rating, SUM(rp.total_rentals), SUM(rp.sales) as sales
+        FROM film f
+        JOIN inventory i ON f.film_id = i.film_id
+        JOIN rating_sales rp ON i.inventory_id = rp.inventory_id
+        GROUP BY f.film_id
+        ORDER BY sales DESC;
+ """)
+    
+    @st.cache_data
+    def running_rate_dashboard():
+        return pd.read_sql(SQL_Rating, engine)
+    
+    ratings = running_rate_dashboard()
+    
+    selected_rating = st.selectbox("Ratings", ratings["rating"].unique())
+    
+    df = ratings[ratings["rating"] == selected_rating]
+    
+    st.dataframe(df, width = "stretch")
+    
+    diff_graph_type  = st.selectbox(
+     "choose the graph type which is better for you" , ["Bar Chart" , "Line Chart" , "Area Chart" , "Scatter Chart"]
+                    )
+    
+    if diff_graph_type == "Bar Chart":
+        st.bar_chart(ratings , x="ratings" , y="total_revenue")
+    elif diff_graph_type == "Line Chart":
+        st.line_chart(ratings , x="ratings" , y="total_revenue")
+    elif diff_graph_type == "Area Chart":
+        st.area_chart(ratings, x="ratings" , y="total_revenue")
+    elif diff_graph_type == "Scatter Chart":
+        st.scatter_chart(ratings, x="ratings" , y="total_revenue")
 
 elif selected_tab == "Total Revenue By store location":
 
