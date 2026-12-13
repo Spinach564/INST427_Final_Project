@@ -267,15 +267,18 @@ elif selected_tab == "Movie sales by film Rating":
     diff_graph_type  = st.selectbox(
      "choose the graph type which is better for you" , ["Bar Chart" , "Line Chart" , "Area Chart" , "Scatter Chart"]
                     )
+
+    rev_rating = ratings.groupby("rating")["sales"].sum().reset_index()
+    rev_rating = rev_rating.sort_values("sales" , ascending=False)
     
     if diff_graph_type == "Bar Chart":
-        st.bar_chart(ratings , x="ratings" , y="total_revenue")
+        st.bar_chart(rev_rating , x="rating" , y="sales")
     elif diff_graph_type == "Line Chart":
-        st.line_chart(ratings , x="ratings" , y="total_revenue")
+        st.line_chart(rev_rating , x="rating" , y="sales")
     elif diff_graph_type == "Area Chart":
-        st.area_chart(ratings, x="ratings" , y="total_revenue")
+        st.area_chart(rev_rating, x="rating" , y="sales")
     elif diff_graph_type == "Scatter Chart":
-        st.scatter_chart(ratings, x="ratings" , y="total_revenue")
+        st.scatter_chart(rev_rating, x="rating" , y="sales")
 
 elif selected_tab == "Total Revenue By store location":
 
@@ -345,7 +348,7 @@ elif selected_tab == "Total Revenue By store location":
 
     elif diff_graph_type == "Scatter Chart":
         st.scatter_chart(all_store, x="store_city", y="total_revenue")
-    pass
+    
 
 
 
