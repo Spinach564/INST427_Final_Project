@@ -1,1 +1,11 @@
 # INST427_Final_Project
+
+Directions to run the program
+
+1. On the left hand side navigate to the drop down from which you must choose the speicifc analysis which you are interested in
+2. click on that specific tab and you will se the different visuals appear
+3. If you chose the "Movies rented by Date and Revenue" tab than use the slider to choose your specific date
+4. If chosen any of the other tabs than use the drop down to choose the variable which you want to investigate
+5. Analyze the data tables and the information provided
+6. Scrolling down there is another down where you can choose which specific graphical visual you would like to use
+7. Chose the specific type of graph and make your analysis !!

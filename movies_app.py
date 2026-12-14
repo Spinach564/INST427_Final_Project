@@ -33,7 +33,7 @@ st.sidebar.title("Film Analytical Info")
 
 selected_tab = st.sidebar.selectbox(
        "Choose the specific analysis you would like to do ",
-       ["Revenue by genre" , "Movies rented by Date" , "Movie sales by film Rating" , "Total Revenue By store location"]
+       ["Revenue by genre" , "Movies rented by Date and Revenue" , "Movie sales by film Rating" , "Total Revenue By store location"]
 )
 
 if selected_tab == "Revenue by genre":
@@ -126,8 +126,8 @@ if selected_tab == "Revenue by genre":
                         st.scatter_chart(all_genre, x="genre" , y="total_revenue")
 
                         
-elif selected_tab == "Movies rented by Date":
-    st.title("Top Rented Movies by Date")
+elif selected_tab == "Movies rented by Date and Revenue":
+    st.title("Movies rented by Date and Revenue ")
     SQL_DATE = text("""
         WITH RECURSIVE date_spine AS (
             -- 1. Anchor member: find the earliest rental date
