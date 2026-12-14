@@ -1,5 +1,12 @@
 # INST427_Final_Project
 
+## Quickstart guide
+First make sure to pull the GitHub and have it saved in your local repository. 
+Then to run the streamlit type 
+'''
+streamlit run main.py
+'''
+
 ## Target Audience/Context
 
 The main target audience for this application are managers, store managers and multi-store movie rental business using the Pagila database with Python and PostgreSQL.
