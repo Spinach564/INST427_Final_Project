@@ -1,7 +1,7 @@
 # INST427_Final_Project
 
 ## Quickstart guide
-First make sure to pull the GitHub and have it saved in your local repository. 
+First make sure to pull the GitHub and have it saved in your local repository. Make sure you have all the dependencies noted in requirements.txt installed.
 Then to run the streamlit type 
 ```
 streamlit run app/main.py
