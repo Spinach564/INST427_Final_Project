@@ -5,13 +5,7 @@ import pandas as pd
 from database import engine
 
 
-DB_URL = st.secrets["myPagilaDatabase"]["url"]
 
-@st.cache_resource
-def get_engine():
-    return create_engine(DB_URL)
-
-engine = get_engine()
 
 @st.cache_data
 def collecting_genre():
