@@ -4,7 +4,7 @@
 First make sure to pull the GitHub and have it saved in your local repository. 
 Then to run the streamlit type 
 ```
-streamlit run main.py
+streamlit run app/main.py
 ```
 
 ## Target Audience/Context
