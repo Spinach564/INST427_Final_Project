@@ -23,7 +23,7 @@ with rev_by_genre as (
 
 select * from rev_by_genre
 
-order by  total_revenue desc
+order by  total_revenue desc;
 
 
 --Top Rented Movies by Date
@@ -228,30 +228,30 @@ set last_name = 'Audit_test'
 where customer_id = 2;
 
 
-select * from customer where customer_id = 2
+select * from customer where customer_id = 2;
 select * from customer_audit_log where customer_id = 2;
 -- testing insert 
 
 insert into customer (customer_id,
 store_id , first_name , last_name , email , address_id) 
 values(610,1 , 'test first name' , 'test last name ' , 'audittest@gmail.com' , 2)
-returning customer_id 
+returning customer_id; 
 
 select *
 from customer
-where customer_id = 610 
+where customer_id = 610; 
 
-select * from customer_audit_log where customer_id = 610
+select * from customer_audit_log where customer_id = 610;
 
 -- testing delete
 
-delete from customer where customer_id = 600
+delete from customer where customer_id = 600;
 
 select *
 from customer
-where customer_id = 600 
+where customer_id = 600; 
 
-select * from customer_audit_log where customer_id = 600
+select * from customer_audit_log where customer_id = 600;
 
 -- Explain analyze query with indexes 
 
@@ -263,7 +263,7 @@ create index if not exists index_payment_rental
 on payment(rental_id , amount);
 
 create index if not exists index_date_rental 
-on  rental ((rental_date))
+on  rental ((rental_date));
 
 
 analyze inventory ;
