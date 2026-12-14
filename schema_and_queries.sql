@@ -245,13 +245,13 @@ select * from customer_audit_log where customer_id = 610;
 
 -- testing delete
 
-delete from customer where customer_id = 600;
+delete from customer where customer_id = 610;
 
 select *
 from customer
-where customer_id = 600; 
+where customer_id = 610; 
 
-select * from customer_audit_log where customer_id = 600;
+select * from customer_audit_log where customer_id = 610;
 
 -- Explain analyze query with indexes 
 
