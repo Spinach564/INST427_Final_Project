@@ -1,7 +1,8 @@
 # Connect Streamlit to pagila
 import streamlit as st
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 import pandas as pd
+from database import engine
 
 
 DB_URL = st.secrets["myPagilaDatabase"]["url"]
