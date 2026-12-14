@@ -229,7 +229,7 @@ elif selected_tab == "Movie sales by film Rating":
     
     SQL_Rating= text("""
     WITH rating_sales AS(
-        SELECT COUNT(r.rental_id) AS total_rentals, COALESCE(SUM(p.amount), 0) AS sales,
+        SELECT COUNT(DISTINCT r.rental_id) AS total_rentals, COALESCE(SUM(p.amount), 0) AS sales,
             r.inventory_id
         FROM rental r
         LEFT JOIN payment p ON r.rental_id = p.rental_id
